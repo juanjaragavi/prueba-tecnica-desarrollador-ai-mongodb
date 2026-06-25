@@ -12,9 +12,6 @@ Estamos construyendo una solución donde los usuarios pueden realizar preguntas 
 
 ### Collection: `Properties`
 
-````text
-File saved to prueba-tecnica-desarrollador-ai-mongodb-llm.md
-
 ```json
 {
   "id": "P001",
@@ -22,8 +19,7 @@ File saved to prueba-tecnica-desarrollador-ai-mongodb-llm.md
   "city": "Bogotá",
   "status": "Active"
 }
-
-````
+```
 
 ### Collection: `Resources`
 

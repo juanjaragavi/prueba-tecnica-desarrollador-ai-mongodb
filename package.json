@@ -9,11 +9,13 @@
   "dependencies": {
     "@google/generative-ai": "^0.21.0",
     "@tailwindcss/typography": "^0.5.20",
+    "dotenv": "^17.4.2",
     "mongodb": "^6.12.0",
     "next": "15.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-markdown": "^10.1.0"
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
     "@types/node": "^20",

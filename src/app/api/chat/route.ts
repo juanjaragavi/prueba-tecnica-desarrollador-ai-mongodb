@@ -6,11 +6,14 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { question } = body;
 
+    console.log("QUESTION RECEIVED:", question);
+
     if (!question) {
       return NextResponse.json({ error: "La pregunta es requerida." }, { status: 400 });
     }
 
     const answer = await processQuestion(question);
+    console.log("FINAL ANSWER:", answer);
 
     return NextResponse.json({ answer });
   } catch (error: any) {

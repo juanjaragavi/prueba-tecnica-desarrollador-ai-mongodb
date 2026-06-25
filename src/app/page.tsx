@@ -1,6 +1,7 @@
 "use client";
 import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 export default function Chat() {
   const [question, setQuestion] = useState('');
@@ -56,7 +57,7 @@ export default function Chat() {
           <div className="bg-gray-50 p-4 border border-gray-200 rounded">
             <h2 className="font-semibold mb-2 text-gray-800">Respuesta:</h2>
             <div className="prose prose-sm max-w-none text-gray-700">
-              <ReactMarkdown>{answer}</ReactMarkdown>
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>{answer}</ReactMarkdown>
             </div>
           </div>
         )}

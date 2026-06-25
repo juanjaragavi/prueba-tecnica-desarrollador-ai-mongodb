@@ -67,15 +67,16 @@ export async function processQuestion(question: string) {
     let result = await chat.sendMessage(question);
     let response = result.response;
     
-    // Agent Loop: permite que el modelo llame múltiples veces a la base de datos si lo necesita
     let maxTurns = 5;
     while (maxTurns > 0) {
       const calls = typeof response.functionCalls === 'function' ? response.functionCalls() : response.functionCalls;
       
       if (calls && calls.length > 0) {
         const call = calls[0];
+        console.log("TOOL CALL:", call.name, call.args);
         if (call.name === 'executeMongoQuery') {
           const apiResponse = await functions.executeMongoQuery(call.args as any);
+          console.log("TOOL RESPONSE:", apiResponse);
           
           result = await chat.sendMessage([{
             functionResponse: {
@@ -85,14 +86,15 @@ export async function processQuestion(question: string) {
           }]);
           response = result.response;
         } else {
-          break; // Salir si intenta usar una herramienta inexistente
+          break;
         }
       } else {
-        break; // No hay más llamadas a funciones, el modelo dio una respuesta de texto
+        break;
       }
       maxTurns--;
     }
     
+    console.log("LLM RAW TEXT:", response.text());
     return response.text();
   } catch (error: any) {
     console.error("Agent error:", error);
