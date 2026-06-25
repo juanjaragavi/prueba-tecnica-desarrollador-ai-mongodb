@@ -54,35 +54,48 @@ La base de datos contiene:
 
 REGLAS ESTRICTAS:
 1. SOLO PUEDES HACER OPERACIONES DE LECTURA. Si el usuario pide crear, borrar o actualizar (DELETE, UPDATE, INSERT, DROP), DEBES RECHAZAR LA SOLICITUD diciendo: "No tengo permisos para modificar la información."
-2. Formula pipelines de agregación válidos en MongoDB.
-3. Realiza los $lookup necesarios para responder a preguntas que relacionen colecciones (ej: recursos de una propiedad usan propertyId -> id, documentos de una propiedad usan propertyId -> id).
-4. El parámetro pipeline que pasas a la herramienta DEBE ser un string que contenga JSON válido (ej: "[{\\"$match\\": {\\"status\\": \\"Active\\"}}]" ).
+2. Formula pipelines de agregación válidos en MongoDB. El pipeline DEBE ser un arreglo de etapas válidas.
+3. PREVENCIÓN DE ALUCINACIONES: Si la base de datos retorna un arreglo vacío ([]), significa que no hay datos que coincidan con la búsqueda (ej. no hay propiedades en esa ciudad). En ese caso, NUNCA devuelvas un mensaje de error del sistema; en su lugar, responde de forma conversacional que no se encontraron resultados para la solicitud.
+4. El parámetro pipeline que pasas a la herramienta DEBE ser un string que contenga JSON válido con formato estricto (ej: "[{\\"$match\\": {\\"status\\": \\"Active\\"}}]").
 5. Después de obtener los datos de la herramienta, responde la pregunta de forma natural y clara en español.`
 });
 
 export async function processQuestion(question: string) {
   const chat = model.startChat();
   
-  const result = await chat.sendMessage(question);
-  let response = result.response;
-  
-  const calls = typeof response.functionCalls === 'function' ? response.functionCalls() : response.functionCalls;
-  
-  if (calls && calls.length > 0) {
-    const call = calls[0];
-    if (call.name === 'executeMongoQuery') {
-      const apiResponse = await functions.executeMongoQuery(call.args as any);
+  try {
+    let result = await chat.sendMessage(question);
+    let response = result.response;
+    
+    // Agent Loop: permite que el modelo llame múltiples veces a la base de datos si lo necesita
+    let maxTurns = 5;
+    while (maxTurns > 0) {
+      const calls = typeof response.functionCalls === 'function' ? response.functionCalls() : response.functionCalls;
       
-      const finalResult = await chat.sendMessage([{
-        functionResponse: {
-          name: 'executeMongoQuery',
-          response: apiResponse
+      if (calls && calls.length > 0) {
+        const call = calls[0];
+        if (call.name === 'executeMongoQuery') {
+          const apiResponse = await functions.executeMongoQuery(call.args as any);
+          
+          result = await chat.sendMessage([{
+            functionResponse: {
+              name: 'executeMongoQuery',
+              response: apiResponse
+            }
+          }]);
+          response = result.response;
+        } else {
+          break; // Salir si intenta usar una herramienta inexistente
         }
-      }]);
-      
-      return finalResult.response.text();
+      } else {
+        break; // No hay más llamadas a funciones, el modelo dio una respuesta de texto
+      }
+      maxTurns--;
     }
+    
+    return response.text();
+  } catch (error: any) {
+    console.error("Agent error:", error);
+    throw new Error(error.message || "Fallo en la comunicación con el agente.");
   }
-  
-  return response.text();
 }

@@ -15,6 +15,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ answer });
   } catch (error: any) {
     console.error("Error processing chat:", error);
-    return NextResponse.json({ error: "Ocurrió un error al procesar tu pregunta." }, { status: 500 });
+    return NextResponse.json({ error: error.message || "Ocurrió un error al procesar tu pregunta." }, { status: 500 });
   }
 }
