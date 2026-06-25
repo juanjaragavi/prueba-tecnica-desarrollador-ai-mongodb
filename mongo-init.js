@@ -30,3 +30,11 @@ db.documents.insertMany([
   { _id: "D001", propertyId: "P001", type: "Lease", status: "Active" },
   { _id: "D002", propertyId: "P002", type: "Contract", status: "Active" }
 ]);
+
+db.createCollection('maintenance_tickets');
+db.maintenance_tickets.insertMany([
+  { _id: "T001", propertyId: "P001", issue: "Fuga de agua", priority: "High", status: "Open" },
+  { _id: "T002", propertyId: "P001", issue: "Pintura fachada", priority: "Low", status: "In Progress" },
+  { _id: "T003", propertyId: "P002", issue: "Fallo eléctrico", priority: "High", status: "Open" },
+  { _id: "T004", propertyId: "P003", issue: "Cambio cerradura", priority: "Medium", status: "Closed" }
+]);

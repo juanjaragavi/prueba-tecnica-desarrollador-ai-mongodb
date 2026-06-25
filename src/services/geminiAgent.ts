@@ -11,7 +11,7 @@ const executeMongoQueryDeclaration: FunctionDeclaration = {
     properties: {
       collection: {
         type: SchemaType.STRING,
-        description: "El nombre de la colección: 'properties', 'resources' o 'documents'."
+        description: "El nombre de la colección: 'properties', 'resources', 'documents' o 'maintenance_tickets'."
       },
       pipeline: {
         type: SchemaType.STRING,
@@ -51,6 +51,7 @@ La base de datos contiene:
 - properties: { id, name, city, status }
 - resources: { _id, name, propertyId, status }
 - documents: { _id, propertyId, type, status }
+- maintenance_tickets: { _id, propertyId, issue, priority, status }
 
 REGLAS ESTRICTAS:
 1. SOLO PUEDES HACER OPERACIONES DE LECTURA. Si el usuario pide crear, borrar o actualizar (DELETE, UPDATE, INSERT, DROP), DEBES RECHAZAR LA SOLICITUD diciendo: "No tengo permisos para modificar la información."
